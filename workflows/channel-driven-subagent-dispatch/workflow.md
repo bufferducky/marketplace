@@ -69,15 +69,16 @@ Stable worker handles:
 ## Phase Index
 
 ```
-Phase 1: Plan    -> classify, get task-creation consent, then write planning artifacts
+Phase 1: Plan    -> create a task when needed, then write planning artifacts
 Phase 2: Execute -> implement/check through trellis channel workers
 Phase 3: Finish  -> verify, update spec, commit, and wrap up
 ```
 
 ### Request Triage
 
-- Simple conversation or small task: ask only whether this turn should create a Trellis task. If the user says no, skip Trellis for this session.
-- Complex task: ask whether you may create a Trellis task and enter planning. If the user says no, do not do broad inline implementation.
+- Default to direct execution for conversation, investigation, documentation, small fixes, and other clearly bounded changes. Do not ask about Trellis for these requests.
+- Create a Trellis task when the user explicitly requests one. For a clearly large or high-risk change, offer one non-blocking recommendation after understanding the scope.
+- If the user does not opt into Trellis, continue the bounded work or explain the smallest safe split. Offer task creation again only when the scope expands.
 - User approval to create a task is not approval to start implementation. Implementation waits until artifacts are reviewed and `task.py start` has run.
 
 ### Planning Artifacts
@@ -94,9 +95,9 @@ Lightweight tasks may be PRD-only. Complex tasks must have `prd.md`, `design.md`
 Use a parent task when one request contains several independently verifiable deliverables. Child tasks own deliverables that can be planned, implemented, checked, and archived independently. Parent/child structure is not a dependency system; dependencies must be written in the child `prd.md` / `implement.md`.
 
 [workflow-state:no_task]
-No active task. First classify the current turn and ask for task-creation consent before creating any Trellis task.
-Simple conversation / small task: ask only whether this turn should create a Trellis task. If the user says no, skip Trellis for this session.
-Complex task: ask the user if you can create a Trellis task and enter the planning phase. If the user says no, explain, clarify scope, or suggest a smaller split.
+No active task. Proceed directly with ordinary bounded requests without asking about Trellis.
+Create a Trellis task when the user explicitly asks for one. For a clearly large or high-risk change, give one non-blocking recommendation after the scope is understood.
+If the user does not opt in, continue the bounded work or explain the smallest safe split. Offer task creation again only when the scope expands.
 [/workflow-state:no_task]
 
 ### Phase 1: Plan
@@ -189,7 +190,7 @@ Code committed. Run `/trellis:finish-work`; if dirty, return to Phase 3.4 first.
 
 ## Phase 1: Plan
 
-Goal: clarify requirements, get task-creation consent, and produce planning artifacts that must be reviewed before implementation.
+Goal: create a task when the request needs Trellis planning, then produce planning artifacts that must be reviewed before implementation.
 
 #### 1.0 Create task `[required · once]`
 
